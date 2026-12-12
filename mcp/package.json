@@ -1,0 +1,48 @@
+{
+  "name": "joydeck-game-mcp",
+  "version": "1.0.0",
+  "description": "Standalone open-source MCP server for browser game creators — local bundle validation, desktop+mobile Playwright QA, Joydeck Asset Library, AI audio/thumbnails, and creator publishing with binary assets.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "joydeck-game-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dushyantsingh23/joydeck-skills.git",
+    "directory": "mcp"
+  },
+  "keywords": [
+    "mcp",
+    "game-dev",
+    "phaser",
+    "threejs",
+    "playwright",
+    "joydeck",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.7"
+  }
+}
