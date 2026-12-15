@@ -32,3 +32,37 @@ Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 | `JOYDECK_FIREBASE_TOKEN` | _(optional)_ | Creator Firebase ID token for cloud publishing & protected endpoints |
 | `GEMINI_API_KEY` | _(optional)_ | BYOK key for AI cover thumbnails and Lyria 3.5 music |
 | `ELEVENLABS_API_KEY` | _(optional)_ | BYOK key for ElevenLabs SFX / music |
+
+## Arcade covers
+
+`generate_game_thumbnail` uses Joydeck Cloud and can spend credits. Configure the token
+and Gemini key in the MCP environment. Only send images you intend to share with Joydeck.
+
+For a fresh composition, supply `title`, `description` and optionally `genre`,
+`visualStyle` (game palette, materials and lighting) and `remixNote`. Use a local
+`referenceImageFile` with `referenceMode` set to `screenshot` or `concept` to guide
+the scene. Without a tweak, a `cover` reference requests a fresh composition with
+the same subject.
+
+For a targeted edit, use the selected cover and a short change request.
+
+```json
+{
+  "title": "Pelagos",
+  "description": "A glass submarine passes a jellyfish in dark water.",
+  "visualStyle": "Deep blue water and warm cabin light",
+  "referenceImageFile": "covers/original.jpg",
+  "referenceMode": "cover",
+  "tweakInstruction": "Turn the jellyfish pink and update the reflection. Keep the camera fixed.",
+  "saveOutputPath": "covers/pink.jpg"
+}
+```
+
+The tool accepts PNG, JPEG and WebP references up to 10 MiB. With a file, the
+default mode is `screenshot` for generation and `cover` for edits. A tweak requires
+a selected cover. Requests without one now fail before dispatch. For a new scene,
+put creative direction in `description` and omit `tweakInstruction`. Choose a new
+output path to avoid overwriting an existing file. Check any returned
+`quality.position` and `quality.warnings` before using the result.
+
+Run `npm run eval:thumbnail` in this directory for the offline MCP tests.

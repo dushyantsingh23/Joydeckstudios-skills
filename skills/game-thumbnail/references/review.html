@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Arcade cover review</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 1040px; padding: 24px 18px; margin: auto; background: #f4f9ff; color: #10264c; font: 16px/1.5 system-ui }
+  h1, p { margin: 0 0 12px }
+  h1 { letter-spacing: -0.04em }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 18px 0 }
+  figure, label { margin: 0; flex: 1 1 200px; min-width: 0; font-weight: 600 }
+  input, select, textarea, button { display: block; padding: 10px; font: inherit; font-weight: normal; border: 1px solid #bacde5; border-radius: 10px; background: white; color: inherit; width: 100%; margin-top: 6px }
+  button { background: #174de1; color: white; font-weight: 650; width: auto; cursor: pointer }
+  img { display: block; margin-top: 6px; width: 100%; border-radius: 10px; object-fit: cover }
+  .wide { flex: 2 1 320px }
+  .wide img { aspect-ratio: 1.86 }
+  #source { object-fit: contain; max-height: 300px }
+  .phone { flex: 0 1 150px }
+  .phone img { aspect-ratio: 390/582 }
+  #card { width: 160px; height: 90px }
+  #tile { width: 64px; height: 56px }
+  #status { overflow-wrap: anywhere }
+</style>
+<h1>Arcade cover review</h1>
+<p>Choose a local candidate and an optional gameplay image or earlier cover. Files stay in this browser.</p>
+<div class="row">
+  <label>Candidate <input id="candidate" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <label>Source <input id="reference" type="file" accept="image/jpeg,image/png,image/webp"></label>
+</div>
+<p role="status" id="status"></p>
+<main hidden>
+  <div class="row">
+    <figure class="wide">Arcade grid<img id="grid" alt="Arcade grid crop"></figure>
+    <figure><figcaption>Small card</figcaption><img id="card" alt="160 by 90 card"><br>List tile<img id="tile" alt="64 by 56 list tile"></figure>
+    <figure class="phone">Center<img id="center" alt="Centered portrait"></figure>
+    <figure class="phone">Selected crop<img id="phone" alt="Selected portrait"></figure>
+  </div>
+  <div class="row">
+    <label>Horizontal position (%) <input id="position" type="number" required min="18" max="82" value="50">
+      Use the reported position for a versioned cover. Keep other covers at 50.
+    </label>
+    <figure class="wide" id="original" hidden>Source to compare<img id="source" alt="Original image"></figure>
+  </div>
+  <form>
+    <div class="row" id="checks"></div>
+    <label>Review notes<textarea rows="3" placeholder="Record the model, edition, requested change and any issues."></textarea></label>
+    <button type="submit">Download review</button>
+  </form>
+</main>
+<script>
+  const get = id => document.getElementById(id)
+  const main = document.querySelector('main')
+  const form = document.querySelector('form')
+  const checks = ['Game fidelity', 'Requested change', 'Sculpted finish', 'No lettering or HUD', 'Action clear in all crops']
+  for (const check of checks) {
+    const label = document.createElement('label')
+    label.textContent = check
+    const select = document.createElement('select')
+    select.name = check
+    for (const value of ['Unchecked', 'Pass', 'Revise']) select.add(new Option(value, value))
+    label.append(select)
+    get('checks').append(label)
+  }
+  function position() {
+    const field = get('position')
+    if (!field.value || !field.checkValidity()) return
+    for (const id of ['grid', 'phone', 'tile']) get(id).style.objectPosition = field.value + '% 50%'
+  }
+  get('position').oninput = position
+
+  let revision = 0
+  let urls = []
+  async function load() {
+    const current = ++revision
+    main.hidden = true
+    form.reset()
+    get('status').textContent = ''
+    urls.forEach(url => URL.revokeObjectURL(url))
+    urls = []
+    const file = get('candidate').files[0]
+    const source = get('reference').files[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    urls.push(url)
+    for (const id of ['grid', 'card', 'tile', 'center', 'phone']) get(id).src = url
+    get('original').hidden = !source
+    if (source) {
+      const original = URL.createObjectURL(source)
+      urls.push(original)
+      get('source').src = original
+    }
+    const grid = get('grid')
+    try {
+      await Promise.all([grid.decode(), source && get('source').decode()])
+    } catch {
+      if (current === revision) get('status').textContent = 'Could not read the candidate or source image.'
+      return
+    }
+    if (current !== revision) return
+    const x = Number(/^thumb-si1-x(\d{2})-[a-f0-9]{10}\.jpg$/.exec(file.name)?.[1])
+    get('position').value = x >= 18 && x <= 82 ? x : 50
+    position()
+    const { naturalWidth: w, naturalHeight: h } = grid
+    const warning = w === 1280 && h === 720 && file.type === 'image/jpeg' ? '' : ' · Expected a 1280 × 720 JPEG for AI output'
+    get('status').textContent = file.name + ' · ' + w + ' × ' + h + warning
+    main.hidden = false
+  }
+  get('candidate').onchange = get('reference').onchange = load
+  form.onsubmit = event => {
+    event.preventDefault()
+    if (!get('position').reportValidity()) return
+    const result = {
+      candidate: get('status').textContent,
+      source: get('reference').files[0]?.name || null,
+      position: get('position').valueAsNumber,
+      checks: Object.fromEntries(new FormData(form)),
+      notes: form.querySelector('textarea').value
+    }
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }))
+    link.download = 'cover-review.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+</script>
+</html>

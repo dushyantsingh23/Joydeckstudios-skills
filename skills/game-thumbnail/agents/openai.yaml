@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Thumbnail"
+  short_description: "Create, edit and review Joydeck Arcade covers"
+  default_prompt: "Use $game-thumbnail to plan a Joydeck Arcade cover from my gameplay screenshot."

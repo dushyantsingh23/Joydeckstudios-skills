@@ -6,6 +6,7 @@ import { scanGamesDirectory } from './services/gameScanner.js';
 import { validateGameBundle } from './services/staticPreflight.js';
 import { runLocalGameQa } from './services/localQaRunner.js';
 import { callCreatorApiJson } from './services/creatorApiClient.js';
+import { generateGameThumbnail, thumbnailSchema } from './services/thumbnailService.js';
 import { publishCreatorGame } from './services/creatorPublishService.js';
 
 function jsonText(payload: unknown) {
@@ -131,39 +132,9 @@ export function createJoydeckGameMcpServer(): McpServer {
   // 6. Cloud + BYOK: generate_game_thumbnail
   server.tool(
     'generate_game_thumbnail',
-    'Generate or tweak a 1280x720 game cover thumbnail via Joydeck Cloud (requires JOYDECK_FIREBASE_TOKEN and GEMINI_API_KEY).',
-    {
-      title: z.string().describe('Game title.'),
-      description: z.string().describe('Visual description of the cover art.'),
-      genre: z.string().optional(),
-      visualStyle: z.string().optional(),
-      tweakInstruction: z.string().optional().describe('Optional edit instruction to refine an existing cover.'),
-      saveOutputPath: z.string().optional().describe('Optional local file path to save the generated JPEG.'),
-    },
-    async ({ title, description, genre, visualStyle, tweakInstruction, saveOutputPath }) => {
-      const res = await callCreatorApiJson<{ thumbnailUrl?: string; thumbnailDataUrl?: string }>(
-        '/api/agent/thumbnail',
-        {
-          method: 'POST',
-          requireAuth: true,
-          timeoutMs: 90_000,
-          body: { title, description, genre, visualStyle, tweakInstruction },
-        }
-      );
-
-      let savedPath: string | undefined;
-      if (saveOutputPath && res.data.thumbnailUrl) {
-        const imgRes = await fetch(res.data.thumbnailUrl);
-        if (imgRes.ok) {
-          const buf = Buffer.from(await imgRes.arrayBuffer());
-          savedPath = path.resolve(saveOutputPath);
-          fs.mkdirSync(path.dirname(savedPath), { recursive: true });
-          fs.writeFileSync(savedPath, buf);
-        }
-      }
-
-      return jsonText({ ...res.data, savedPath });
-    }
+    'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the sculpted house style. Sends supplied images to Joydeck Cloud and may use credits. Requires JOYDECK_FIREBASE_TOKEN and GEMINI_API_KEY.',
+    thumbnailSchema,
+    async (args) => jsonText(await generateGameThumbnail(args))
   );
 
   // 7. Cloud + BYOK: generate_game_audio
