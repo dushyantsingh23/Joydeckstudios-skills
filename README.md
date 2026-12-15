@@ -28,7 +28,7 @@ npx skills add dushyantsingh23/joydeck-skills --skill build-2d-game
 | **`build-2d-game`** | Ship crisp, responsive 2D browser games (Phaser 4 WebGL) with great game feel—zero phantom Phaser 3 crashes, double-gravity bugs, or floating hitboxes. | `npx skills add dushyantsingh23/joydeck-skills --skill build-2d-game` |
 | **`build-3d-world`** | Build atmospheric, smooth 3D browser worlds (Three.js + Rapier) without plastic lighting, floating meshes, horizon seams, or blown-out neon bloom. | `npx skills add dushyantsingh23/joydeck-skills --skill build-3d-world` |
 | **`game-art-direction`** | Give your game an unmistakable visual identity across 8 curated art styles instead of generic AI-slop graphics. | `npx skills add dushyantsingh23/joydeck-skills --skill game-art-direction` |
-| **[`game-thumbnail`](skills/game-thumbnail/SKILL.md)** | Plan, generate, edit and review sculpted Joydeck Arcade covers across desktop and mobile crops. | `npx skills add dushyantsingh23/joydeck-skills --skill game-thumbnail` |
+| **[`game-thumbnail`](skills/game-thumbnail/SKILL.md)** | Plan, generate, edit and review flat vector Joydeck Arcade covers across desktop and mobile crops. | `npx skills add dushyantsingh23/joydeck-skills --skill game-thumbnail` |
 | **`game-soundtrack`** | Score your game with real, copyright-safe, biome-reactive music (Lyria 3.5 / ElevenLabs) and punchy Web Audio foley instead of harsh synth bleeps. | `npx skills add dushyantsingh23/joydeck-skills --skill game-soundtrack` |
 | **`playtest-game`** | Catch blank screens, broken mobile controls, physics softlocks, and asset 404s automatically before players do. | `npx skills add dushyantsingh23/joydeck-skills --skill playtest-game` |
 

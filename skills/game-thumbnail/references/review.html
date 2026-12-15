@@ -53,7 +53,7 @@
   const get = id => document.getElementById(id)
   const main = document.querySelector('main')
   const form = document.querySelector('form')
-  const checks = ['Game fidelity', 'Requested change', 'Sculpted finish', 'No lettering or HUD', 'Action clear in all crops']
+  const checks = ['Game fidelity', 'Requested change', 'Flat fills and bold outlines', 'No lettering or HUD', 'Action clear in all crops']
   for (const check of checks) {
     const label = document.createElement('label')
     label.textContent = check
@@ -99,7 +99,7 @@
       return
     }
     if (current !== revision) return
-    const x = Number(/^thumb-si1-x(\d{2})-[a-f0-9]{10}\.jpg$/.exec(file.name)?.[1])
+    const x = Number(/^thumb-(?:fv1|si1)-x(\d{2})-[a-f0-9]{10}\.jpg$/.exec(file.name)?.[1])
     get('position').value = x >= 18 && x <= 82 ? x : 50
     position()
     const { naturalWidth: w, naturalHeight: h } = grid

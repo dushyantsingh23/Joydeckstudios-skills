@@ -14,7 +14,7 @@ export const thumbnailSchema = {
   visualStyle: z
     .string()
     .optional()
-    .describe('Game palette, materials, light and mood within the Arcade sculpted style.'),
+    .describe('Game palette, shapes and mood within the Arcade flat vector style.'),
   remixNote: z.string().trim().max(260).optional().describe('What changed in the remix.'),
   referenceImageFile: z
     .string()

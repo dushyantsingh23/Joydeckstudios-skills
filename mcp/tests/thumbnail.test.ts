@@ -16,7 +16,7 @@ const game = { title: 'Pelagos', description: 'A submarine passes a jellyfish.' 
 const tweakInstruction = 'Make only the jellyfish pink.';
 const result = {
   thumbnailDataUrl: 'data:image/jpeg;base64,' + jpg,
-  thumbnailUrl: 'https://example.invalid/thumb-si1-x62-012345abcd.jpg',
+  thumbnailUrl: 'https://example.invalid/thumb-fv1-x62-012345abcd.jpg',
   quality: { position: 62, warnings: ['Check portrait crop'] },
 };
 
@@ -57,7 +57,7 @@ describe('game-thumbnail offline MCP evals', () => {
 
   it('sends game art direction and remix context to the thumbnail endpoint only', async () => {
     const remixNote = 'The reef is now frozen.';
-    const visualStyle = 'Cold blue glass against dark water';
+    const visualStyle = 'Bright blue hull against dark water';
     const response = await run({ visualStyle, remixNote, genre: 'Arcade' });
     expect(response.isError).toBeFalsy();
     expect(request).toHaveBeenCalledTimes(1);
@@ -105,7 +105,7 @@ describe('game-thumbnail offline MCP evals', () => {
     });
     expect(await readFile(saveOutputPath, 'base64')).toBe(jpg);
     expect(await readFile(old, 'base64')).toBe(png);
-    const change = 'Soften the reflection.';
+    const change = 'Darken the outline.';
     expect(
       (await run({ referenceImageFile: saveOutputPath, tweakInstruction: change })).isError
     ).toBeFalsy();

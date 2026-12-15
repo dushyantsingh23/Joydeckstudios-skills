@@ -31,7 +31,7 @@ test('offline review compares mobile crops and exports only the current review',
   const position = page.locator('#position');
   const style = (id) => page.locator(id).evaluate((img) => getComputedStyle(img).objectPosition);
   await page.locator('#reference').setInputFiles(old);
-  await candidate.setInputFiles({ ...old, name: 'thumb-si1-x62-012345abcd.jpg' });
+  await candidate.setInputFiles({ ...old, name: 'thumb-fv1-x62-012345abcd.jpg' });
   await page.locator('main').waitFor();
   assert.equal(await position.inputValue(), '62');
   assert.equal(await style('#phone'), '62% 50%');
@@ -59,6 +59,10 @@ test('offline review compares mobile crops and exports only the current review',
   assert.equal(report.checks['Game fidelity'], 'Pass');
   assert.equal(report.notes, 'Keep framing');
   assert.ok(!JSON.stringify(report).includes(data));
+
+  await candidate.setInputFiles({ ...old, name: 'thumb-si1-x37-012345abcd.jpg' });
+  await page.locator('main').waitFor();
+  assert.equal(await style('#phone'), '37% 50%');
 
   await candidate.setInputFiles(old);
   await page.locator('main').waitFor();

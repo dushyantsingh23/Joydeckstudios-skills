@@ -132,7 +132,7 @@ export function createJoydeckGameMcpServer(): McpServer {
   // 6. Cloud + BYOK: generate_game_thumbnail
   server.tool(
     'generate_game_thumbnail',
-    'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the sculpted house style. Sends supplied images to Joydeck Cloud and may use credits. Requires JOYDECK_FIREBASE_TOKEN and GEMINI_API_KEY.',
+    'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the flat vector house style. Sends supplied images to Joydeck Cloud and may use credits. Requires JOYDECK_FIREBASE_TOKEN and GEMINI_API_KEY.',
     thumbnailSchema,
     async (args) => jsonText(await generateGameThumbnail(args))
   );

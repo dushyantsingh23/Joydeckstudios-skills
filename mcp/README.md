@@ -39,7 +39,7 @@ Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 and Gemini key in the MCP environment. Only send images you intend to share with Joydeck.
 
 For a fresh composition, supply `title`, `description` and optionally `genre`,
-`visualStyle` (game palette, materials and lighting) and `remixNote`. Use a local
+`visualStyle` (game palette, shapes and mood) and `remixNote`. Use a local
 `referenceImageFile` with `referenceMode` set to `screenshot` or `concept` to guide
 the scene. Without a tweak, a `cover` reference requests a fresh composition with
 the same subject.
@@ -49,11 +49,11 @@ For a targeted edit, use the selected cover and a short change request.
 ```json
 {
   "title": "Pelagos",
-  "description": "A glass submarine passes a jellyfish in dark water.",
-  "visualStyle": "Deep blue water and warm cabin light",
+  "description": "A yellow submarine passes a jellyfish in dark water.",
+  "visualStyle": "Deep blue water, violet reefs and warm yellow accents",
   "referenceImageFile": "covers/original.jpg",
   "referenceMode": "cover",
-  "tweakInstruction": "Turn the jellyfish pink and update the reflection. Keep the camera fixed.",
+  "tweakInstruction": "Turn only the jellyfish pink with a solid dark pink shadow. Keep the camera fixed.",
   "saveOutputPath": "covers/pink.jpg"
 }
 ```
