@@ -31,6 +31,11 @@ const IGNORED_DIRS = new Set([
   'test-results',
 ]);
 
+const IGNORED_FILES = new Set([
+  '.joydeck-release.json',
+  '.DS_Store',
+]);
+
 export const BINARY_ASSET_EXTENSIONS = new Set([
   '.glb',
   '.gltf',
@@ -65,6 +70,7 @@ export function walkGameFiles(gameDir: string): WalkedFile[] {
     }
 
     for (const entry of entries) {
+      if (IGNORED_FILES.has(entry.name)) continue;
       if (entry.name.startsWith('.') && entry.name !== '.well-known') continue;
       if (IGNORED_DIRS.has(entry.name)) continue;
 

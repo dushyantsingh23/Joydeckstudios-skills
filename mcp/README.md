@@ -3,9 +3,12 @@
 Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 
 - **Offline / Local Tools (Zero Auth):** `list_local_games`, `validate_game_bundle`, `run_game_qa`
-- **Joydeck Creator Cloud Tools (`JOYDECK_FIREBASE_TOKEN` + optional BYOK keys):** `search_assets`, `get_asset_detail`, `generate_game_thumbnail`, `generate_game_audio`, `publish_game`
+- **Joydeck Creator Cloud Tools (`JOYDECK_API_TOKEN`):** `search_assets`, `get_asset_detail`, `generate_game_thumbnail`, `generate_game_audio`, `publish_game`, `pull_game`, `update_game`
 
 ## Quick Start (`mcp_config.json`)
+
+1. Sign in at **https://joydeckstudios.com → Credits → Developer Tokens** and mint a scoped `jd_...` token (`publish` and/or `ai` scopes).
+2. Add `joydeck-game-mcp` to your MCP client config:
 
 ```json
 {
@@ -14,9 +17,7 @@ Standalone Model Context Protocol (MCP) stdio server for browser game creators.
       "command": "npx",
       "args": ["-y", "joydeck-game-mcp"],
       "env": {
-        "JOYDECK_FIREBASE_TOKEN": "",
-        "GEMINI_API_KEY": "",
-        "ELEVENLABS_API_KEY": ""
+        "JOYDECK_API_TOKEN": "<YOUR_JD_TOKEN>"
       }
     }
   }
@@ -27,16 +28,21 @@ Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `JOYDECK_AGENT_API_URL` | `https://joydeck-game-agent-w2kptbrfvq-uc.a.run.app` | Joydeck Creator API origin |
-| `JOYDECK_WEB_ORIGIN` | `https://joydeckstudios.com` | Public arcade web origin |
-| `JOYDECK_FIREBASE_TOKEN` | _(optional)_ | Creator Firebase ID token for cloud publishing & protected endpoints |
-| `GEMINI_API_KEY` | _(optional)_ | BYOK key for AI cover thumbnails and Lyria 3.5 music |
-| `ELEVENLABS_API_KEY` | _(optional)_ | BYOK key for ElevenLabs SFX / music |
+| `JOYDECK_API_TOKEN` | _(optional)_ | Scoped `jd_...` Developer Token from **Credits → Developer Tokens** (required for cloud publishing & managed AI generation) |
+| `JOYDECK_API_URL` | `https://joydeck-game-agent-w2kptbrfvq-uc.a.run.app` | Joydeck Creator API origin (also honors `JOYDECK_AGENT_API_URL`) |
+| `JOYDECK_WEB_ORIGIN` | `https://joydeckstudios.com` | Public arcade web origin used for `/play/<slug>` links |
+
+> **Managed Credits Only:** Joydeck bills AI thumbnail and audio generation to your Joydeck credits (optionally capped per `jd_...` token). Do not pass BYOK provider keys (`x-gemini-api-key`, `x-elevenlabs-api-key`); `joydeck-game-mcp` never forwards them.
+
+## Publishing & Updating Local Games
+
+1. **Validate & QA:** Call `validate_game_bundle` and `run_game_qa` (`mode: "web-mobile"`).
+2. **First Publish:** Call `publish_game` with `dryRun: true`, then `dryRun: false`. Writes `.joydeck-release.json` with your `gameId`, `slug`, and `liveReleaseNumber`.
+3. **Update Live Game:** Call `pull_game` to obtain a fresh `baseRelease` + `receipt` and review local file drift, then call `update_game` with `notes` (and `startNewLeaderboard: true` if starting a new competition season).
 
 ## Arcade covers
 
-`generate_game_thumbnail` uses Joydeck Cloud and can spend credits. Configure the token
-and Gemini key in the MCP environment. Only send images you intend to share with Joydeck.
+`generate_game_thumbnail` uses Joydeck Cloud and Joydeck managed credits (`ai` scope on your `JOYDECK_API_TOKEN`). Only send images you intend to share with Joydeck.
 
 For a fresh composition, supply `title`, `description` and optionally `genre`,
 `visualStyle` (game palette, shapes and mood) and `remixNote`. Use a local

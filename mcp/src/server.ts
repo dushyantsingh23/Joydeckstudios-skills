@@ -7,7 +7,11 @@ import { validateGameBundle } from './services/staticPreflight.js';
 import { runLocalGameQa } from './services/localQaRunner.js';
 import { callCreatorApiJson } from './services/creatorApiClient.js';
 import { generateGameThumbnail, thumbnailSchema } from './services/thumbnailService.js';
-import { publishCreatorGame } from './services/creatorPublishService.js';
+import {
+  publishCreatorGame,
+  pullCreatorGame,
+  updateCreatorGame,
+} from './services/creatorPublishService.js';
 
 function jsonText(payload: unknown) {
   return {
@@ -18,7 +22,7 @@ function jsonText(payload: unknown) {
 export function createJoydeckGameMcpServer(): McpServer {
   const server = new McpServer({
     name: 'joydeck-game-mcp',
-    version: '1.0.0',
+    version: '1.1.0',
   });
 
   // 1. Offline: list_local_games
@@ -129,18 +133,18 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 6. Cloud + BYOK: generate_game_thumbnail
+  // 6. Cloud: generate_game_thumbnail
   server.tool(
     'generate_game_thumbnail',
-    'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the flat vector house style. Sends supplied images to Joydeck Cloud and may use credits. Requires JOYDECK_FIREBASE_TOKEN and GEMINI_API_KEY.',
+    'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the flat vector house style. Uses Joydeck managed credits via JOYDECK_API_TOKEN (jd_... token with "ai" scope).',
     thumbnailSchema,
     async (args) => jsonText(await generateGameThumbnail(args))
   );
 
-  // 7. Cloud + BYOK: generate_game_audio
+  // 7. Cloud: generate_game_audio
   server.tool(
     'generate_game_audio',
-    'Generate a Lyria 3.5 / ElevenLabs / DSP game music track or SFX cue and optionally save it into your local game folder.',
+    'Generate a Lyria 3.5 / ElevenLabs / DSP game music track or SFX cue using Joydeck managed credits via JOYDECK_API_TOKEN (jd_... token with "ai" scope) and optionally save it into your local game folder.',
     {
       kind: z.enum(['music', 'sfx']).describe('Generate a music loop or sound effect.'),
       id: z.string().describe('Track or cue identifier (e.g. gameplay, boss, jump, sonar).'),
@@ -180,15 +184,16 @@ export function createJoydeckGameMcpServer(): McpServer {
   // 8. Cloud: publish_game
   server.tool(
     'publish_game',
-    'Validate and publish a local game directory (HTML, JS, CSS, plus .glb/.mp3/.png/.webp/.wasm binary assets) to Joydeck Arcade using JOYDECK_FIREBASE_TOKEN.',
+    'Validate and publish a new local game directory (HTML, JS, CSS, plus .glb/.mp3/.png/.webp/.wasm binary assets) to Joydeck Arcade via POST /api/games using JOYDECK_API_TOKEN (jd_... token with "publish" scope). Saves .joydeck-release.json on live publish.',
     {
       dir: z.string().describe('Path to the local game directory containing index.html.'),
       title: z.string().optional().describe('Catalog display title.'),
       genre: z.string().optional().describe('Game genre (e.g. Platformer, Arcade, Sandbox, Racing).'),
       description: z.string().optional().describe('Short 1-2 sentence description.'),
       controls: z.string().optional().describe('Controls hint shown in the player.'),
-      slug: z.string().optional().describe('URL-safe slug for /play/<slug>.'),
-      version: z.string().optional().default('v1').describe('Immutable bundle version (e.g. v1, v2).'),
+      slug: z.string().optional().describe('Requested URL-safe slug for /play/<slug>.'),
+      notes: z.string().max(500).optional().describe('Optional release notes for Release #1.'),
+      hidden: z.boolean().optional().describe('Set true to publish privately/hidden from the public catalog.'),
       thumbnailFile: z.string().optional().describe('Optional local cover image path (.jpg/.png/.webp).'),
       dryRun: z
         .boolean()
@@ -205,7 +210,85 @@ export function createJoydeckGameMcpServer(): McpServer {
         description: args.description,
         controls: args.controls,
         slug: args.slug,
-        version: args.version,
+        notes: args.notes,
+        hidden: args.hidden,
+        thumbnailFile: args.thumbnailFile,
+        dryRun: args.dryRun,
+        skipValidation: args.skipValidation,
+      });
+      return jsonText(result);
+    }
+  );
+
+  // 9. Cloud: pull_game
+  server.tool(
+    'pull_game',
+    'Pull the latest live release metadata and a fresh update receipt from Joydeck Arcade (POST /api/games/:gameId/releases/pull). Saves baseRelease + receipt into .joydeck-release.json and reports local file drift. Pass writeFiles: true to sync remote files to disk.',
+    {
+      dir: z.string().describe('Path to the local game directory.'),
+      gameId: z
+        .string()
+        .optional()
+        .describe('Joydeck game ID (optional if .joydeck-release.json already exists in dir).'),
+      writeFiles: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe('When true, writes pulled remote files and binary assets into dir.'),
+    },
+    async ({ dir, gameId, writeFiles }) => {
+      const result = await pullCreatorGame({
+        gameDir: dir,
+        gameId,
+        writeFiles,
+      });
+      return jsonText(result);
+    }
+  );
+
+  // 10. Cloud: update_game
+  server.tool(
+    'update_game',
+    'Validate and ship a new release to an existing published Joydeck game via PATCH /api/games/:gameId (or /new-competition when startNewLeaderboard is true). Requires a fresh receipt from pull_game (stored automatically in .joydeck-release.json).',
+    {
+      dir: z.string().describe('Path to the local game directory containing index.html.'),
+      gameId: z.string().optional().describe('Joydeck game ID (defaults to .joydeck-release.json).'),
+      baseRelease: z.number().int().positive().optional().describe('Expected live release number (defaults to .joydeck-release.json).'),
+      receipt: z.string().optional().describe('Pull receipt from pull_game (defaults to .joydeck-release.json).'),
+      notes: z.string().max(500).optional().describe('Changelog / release notes shown on the release history.'),
+      title: z.string().optional().describe('Optional updated display title.'),
+      genre: z.string().optional().describe('Optional updated genre.'),
+      description: z.string().optional().describe('Optional updated description.'),
+      controls: z.string().optional().describe('Optional updated controls hint.'),
+      slug: z.string().optional().describe('Optional updated URL slug.'),
+      hidden: z.boolean().optional().describe('Optional visibility toggle.'),
+      startNewLeaderboard: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe('Set true to reset the leaderboard and start a new competition season on this release.'),
+      thumbnailFile: z.string().optional().describe('Optional updated local cover image path (.jpg/.png/.webp).'),
+      dryRun: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe('Validate and preview the update without shipping live.'),
+      skipValidation: z.boolean().optional().default(false),
+    },
+    async (args) => {
+      const result = await updateCreatorGame({
+        gameDir: args.dir,
+        gameId: args.gameId,
+        baseRelease: args.baseRelease,
+        receipt: args.receipt,
+        notes: args.notes,
+        title: args.title,
+        genre: args.genre,
+        description: args.description,
+        controls: args.controls,
+        slug: args.slug,
+        hidden: args.hidden,
+        startNewLeaderboard: args.startNewLeaderboard,
         thumbnailFile: args.thumbnailFile,
         dryRun: args.dryRun,
         skipValidation: args.skipValidation,

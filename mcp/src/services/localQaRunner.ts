@@ -203,10 +203,24 @@ export async function runLocalGameQa(options: RunGameQaOptions): Promise<LocalGa
 
   let browser;
   try {
-    browser = await pw.chromium.launch({
-      headless: true,
-      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'],
-    });
+    const launchArgs = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'];
+    try {
+      browser = await pw.chromium.launch({
+        headless: true,
+        args: launchArgs,
+      });
+    } catch (primaryErr) {
+      try {
+        browser = await pw.chromium.launch({
+          headless: true,
+          channel: 'chrome',
+          args: launchArgs,
+        });
+        notes.push('Launched system Chrome channel because Playwright Chromium binary was not installed.');
+      } catch {
+        throw primaryErr;
+      }
+    }
 
     const desktopViewport =
       mode === 'screenshot' ? { width: 960, height: 540 } : { width: 1280, height: 720 };
