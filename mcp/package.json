@@ -1,6 +1,6 @@
 {
   "name": "joydeck-game-mcp",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Standalone open-source MCP server for browser game creators — local bundle validation, desktop+mobile Playwright QA, Joydeck Asset Library, AI audio/thumbnails, and creator publishing with binary assets.",
   "license": "MIT",
   "type": "module",

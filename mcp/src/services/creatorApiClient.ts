@@ -133,7 +133,7 @@ export async function callCreatorApiJson<T = unknown>(
         hint =
           ' Check that JOYDECK_API_TOKEN is a valid, unrevoked jd_... token with the required scope ("publish" or "ai") from https://joydeckstudios.com -> Credits -> Developer Tokens.';
       } else if (errCode === 'STALE_RELEASE' || res.status === 409) {
-        hint = ' Run pull_game first to fetch the latest live release and a fresh receipt before retrying update_game.';
+        hint = ' Run game_pull first to fetch the latest live release and a fresh receipt before retrying game_update.';
       }
       const codePrefix = errCode ? `[${errCode}] ` : '';
       throw new Error(

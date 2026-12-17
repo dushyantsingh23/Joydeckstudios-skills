@@ -1,5 +1,5 @@
 ---
-name: playtest-game
+name: game-playtest
 description: >-
   Catch blank screens, broken mobile controls, console crashes, missing assets, and
   physics softlocks automatically before players do. Runs a 3-stage browser game QA
@@ -20,7 +20,7 @@ Before launching a browser, verify the bundle is self-contained and clean:
 3. **Syntax & ES Module Safety:** Check every `.js`/`.mjs` file for syntax errors (parsing in module mode when `<script type="module">` is present; prefer `async function boot() { ... } boot();` over bare top-level `await`).
 4. **Heavy-Asset Loading Screen Check:** If the bundle includes `.glb` models, large sprite atlases, or `.mp3` audio tracks, confirm a `#loading-screen` preload gate exists so players never see popping meshes or silent startup.
 
-*With `joydeck-game` MCP connected:* call **`validate_game_bundle`** directly on your game directory.
+*With `joydeck-game` MCP connected:* call **`game_validate`** directly on your game directory.
 
 ## Stage 2 — Automated Desktop + Mobile Playwright Playtest
 
@@ -36,7 +36,7 @@ Serve the game over a local HTTP server (never `file://`, which breaks ES module
 3. **Respect Peaceful / Exploration Games (`peacefulMode`):**
    - Never fail a zen, sandbox, or exploration game because it lacks HP, combat, or a `#end-screen` Game Over state. Instead, verify movement, camera orbit, biome/depth transitions, and interactive tools (lights, sonar, scanner, `Tab` overlay).
 
-*With `joydeck-game` MCP connected:* call **`run_game_qa`** with `mode: "web-mobile"` (and `peacefulMode: true` for zen/exploration games).
+*With `joydeck-game` MCP connected:* call **`game_qa`** with `mode: "web-mobile"` (and `peacefulMode: true` for zen/exploration games).
 
 ## Stage 3 — Visual Frame Inspection & Fix Loop
 

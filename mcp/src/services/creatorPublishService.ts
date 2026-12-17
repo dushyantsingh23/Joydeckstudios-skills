@@ -473,12 +473,12 @@ export async function updateCreatorGame(
 
   if (!gameId) {
     throw new Error(
-      `Missing gameId. Pass gameId explicitly or run pull_game first to link this directory via ${RELEASE_LINK_FILENAME}.`
+      `Missing gameId. Pass gameId explicitly or run game_pull first to link this directory via ${RELEASE_LINK_FILENAME}.`
     );
   }
   if (!receipt || !Number.isSafeInteger(baseRelease)) {
     throw new Error(
-      `Missing pull receipt or baseRelease for "${gameId}". Run pull_game first so Joydeck can verify you are updating from the latest live release.`
+      `Missing pull receipt or baseRelease for "${gameId}". Run game_pull first so Joydeck can verify you are updating from the latest live release.`
     );
   }
 

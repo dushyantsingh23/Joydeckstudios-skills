@@ -1,5 +1,5 @@
 ---
-name: build-2d-game
+name: game-2d
 description: >-
   Ship crisp, responsive 2D browser games (Phaser 4 WebGL / HTML5 Canvas) that feel
   great on frame 1—avoiding removed Phaser 3 API crashes, double-gravity physics traps,

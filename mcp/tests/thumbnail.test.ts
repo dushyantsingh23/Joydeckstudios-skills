@@ -20,14 +20,14 @@ const result = {
   quality: { position: 62, warnings: ['Check portrait crop'] },
 };
 
-describe('game-thumbnail offline MCP evals', () => {
+describe('game-cover offline MCP evals', () => {
   let folder: string;
   let client: Client;
   let server: ReturnType<typeof createJoydeckGameMcpServer>;
   const request = vi.fn<typeof fetch>();
   const run = (args: Record<string, unknown>) =>
     client.callTool({
-      name: 'generate_game_thumbnail',
+      name: 'cover_generate',
       arguments: { ...game, ...args },
     });
   const payload = (call = 0) => JSON.parse(String(request.mock.calls[call][1]?.body));

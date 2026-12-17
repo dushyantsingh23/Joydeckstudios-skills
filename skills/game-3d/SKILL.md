@@ -1,5 +1,5 @@
 ---
-name: build-3d-world
+name: game-3d
 description: >-
   Build atmospheric, smooth 3D browser games and interactive worlds (Three.js + Rapier)
   without plastic lighting, floating characters, horizon seams, square particles, or

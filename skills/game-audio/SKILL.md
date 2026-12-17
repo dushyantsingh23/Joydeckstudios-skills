@@ -1,5 +1,5 @@
 ---
-name: game-soundtrack
+name: game-audio
 description: >-
   Score your game with copyright-safe, biome-reactive AI music (Google Lyria 3.5 /
   ElevenLabs) and punchy Web Audio foley instead of harsh synth bleeps. Includes
@@ -42,4 +42,4 @@ Never hard-cut music when the player enters a new zone, boss room, or ocean dept
 
 ## 4. Generating Tracks Directly via MCP
 
-If the `joydeck-game` MCP server is connected, you can generate and save tracks directly into your project's `assets/audio/` folder using `generate_game_audio` (`kind: "music"` or `"sfx"`, with `saveOutputPath`).
+If the `joydeck-game` MCP server is connected, you can generate and save tracks directly into your project's `assets/audio/` folder using `audio_generate` (`kind: "music"` or `"sfx"`, with `saveOutputPath`).

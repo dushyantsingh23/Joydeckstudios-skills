@@ -1,5 +1,5 @@
 ---
-name: game-art-direction
+name: game-art
 description: >-
   Give your 2D or 3D browser game an unmistakable, cohesive visual identity instead of
   generic AI-slop graphics. Provides 8 curated art-direction recipes (PBR Cinematic,

@@ -1,9 +1,9 @@
 ---
-name: game-thumbnail
+name: game-cover
 description: >-
   Plan, generate, tweak or review a Joydeck Arcade game cover or thumbnail, including
   selected-cover edits, remixes and mobile crops. Use for storefront art. Use
-  game-art-direction for in-game sprites, environments and HUD design.
+  game-art for in-game sprites, environments and HUD design.
 ---
 
 # Joydeck Arcade covers
@@ -35,7 +35,7 @@ Use Joydeck Flat Vector (`flat-vector-v1`) for new AI covers and intentional edi
 
 ## Choose the operation
 
-For a brief or review, work locally. Only call `generate_game_thumbnail` for an
+For a brief or review, work locally. Only call `cover_generate` for an
 authorized cloud generation or edit. It can spend credits and sends supplied
 images to Joydeck. Keep credentials in the MCP environment. If the tool is missing
 or lacks the required reference fields, provide the proposed brief and stop before

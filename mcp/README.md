@@ -2,8 +2,8 @@
 
 Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 
-- **Offline / Local Tools (Zero Auth):** `list_local_games`, `validate_game_bundle`, `run_game_qa`
-- **Joydeck Creator Cloud Tools (`JOYDECK_API_TOKEN`):** `search_assets`, `get_asset_detail`, `generate_game_thumbnail`, `generate_game_audio`, `publish_game`, `pull_game`, `update_game`
+- **Offline / Local Tools (Zero Auth):** `game_list`, `game_validate`, `game_qa`
+- **Joydeck Creator Cloud Tools (`JOYDECK_API_TOKEN`):** `game_publish`, `game_pull`, `game_update`, `cover_generate`, `audio_generate`, `asset_search`, `asset_get`
 
 ## Quick Start (`mcp_config.json`)
 
@@ -32,17 +32,17 @@ Standalone Model Context Protocol (MCP) stdio server for browser game creators.
 | `JOYDECK_API_URL` | `https://joydeck-game-agent-w2kptbrfvq-uc.a.run.app` | Joydeck Creator API origin (also honors `JOYDECK_AGENT_API_URL`) |
 | `JOYDECK_WEB_ORIGIN` | `https://joydeckstudios.com` | Public arcade web origin used for `/play/<slug>` links |
 
-> **Managed Credits Only:** Joydeck bills AI thumbnail and audio generation to your Joydeck credits (optionally capped per `jd_...` token). Do not pass BYOK provider keys (`x-gemini-api-key`, `x-elevenlabs-api-key`); `joydeck-game-mcp` never forwards them.
+> **Managed Credits Only:** Joydeck bills AI cover and audio generation to your Joydeck credits (optionally capped per `jd_...` token). Do not pass BYOK provider keys (`x-gemini-api-key`, `x-elevenlabs-api-key`); `joydeck-game-mcp` never forwards them.
 
 ## Publishing & Updating Local Games
 
-1. **Validate & QA:** Call `validate_game_bundle` and `run_game_qa` (`mode: "web-mobile"`).
-2. **First Publish:** Call `publish_game` with `dryRun: true`, then `dryRun: false`. Writes `.joydeck-release.json` with your `gameId`, `slug`, and `liveReleaseNumber`.
-3. **Update Live Game:** Call `pull_game` to obtain a fresh `baseRelease` + `receipt` and review local file drift, then call `update_game` with `notes` (and `startNewLeaderboard: true` if starting a new competition season).
+1. **Validate & QA:** Call `game_validate` and `game_qa` (`mode: "web-mobile"`).
+2. **First Publish:** Call `game_publish` with `dryRun: true`, then `dryRun: false`. Writes `.joydeck-release.json` with your `gameId`, `slug`, and `liveReleaseNumber`.
+3. **Update Live Game:** Call `game_pull` to obtain a fresh `baseRelease` + `receipt` and review local file drift, then call `game_update` with `notes` (and `startNewLeaderboard: true` if starting a new competition season).
 
 ## Arcade covers
 
-`generate_game_thumbnail` uses Joydeck Cloud and Joydeck managed credits (`ai` scope on your `JOYDECK_API_TOKEN`). Only send images you intend to share with Joydeck.
+`cover_generate` uses Joydeck Cloud and Joydeck managed credits (`ai` scope on your `JOYDECK_API_TOKEN`). Only send images you intend to share with Joydeck.
 
 For a fresh composition, supply `title`, `description` and optionally `genre`,
 `visualStyle` (game palette, shapes and mood) and `remixNote`. Use a local

@@ -22,12 +22,12 @@ function jsonText(payload: unknown) {
 export function createJoydeckGameMcpServer(): McpServer {
   const server = new McpServer({
     name: 'joydeck-game-mcp',
-    version: '1.1.0',
+    version: '2.0.0',
   });
 
-  // 1. Offline: list_local_games
+  // 1. Offline: game_list
   server.tool(
-    'list_local_games',
+    'game_list',
     'Scan a local directory for HTML5/Phaser/Three.js games, detect engines, count files, and measure bundle sizes (works completely offline).',
     {
       dir: z
@@ -46,9 +46,9 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 2. Offline: validate_game_bundle
+  // 2. Offline: game_validate
   server.tool(
-    'validate_game_bundle',
+    'game_validate',
     'Run static preflight checks on a local browser game directory: verifies index.html, relative asset paths, JS/ESM syntax, localhost leaks, and loading-screen readiness (works offline).',
     {
       dir: z.string().describe('Path to the local game directory containing index.html.'),
@@ -59,9 +59,9 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 3. Offline: run_game_qa
+  // 3. Offline: game_qa
   server.tool(
-    'run_game_qa',
+    'game_qa',
     'Serve a local browser game over an ephemeral HTTP server and run headless Playwright QA in screenshot, smoke, or dual desktop+mobile (web-mobile) mode.',
     {
       dir: z.string().describe('Path to the local game directory.'),
@@ -100,9 +100,9 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 4. Cloud: search_assets
+  // 4. Cloud: asset_search
   server.tool(
-    'search_assets',
+    'asset_search',
     'Search the Joydeck Reusable Asset Library for 3D .glb rigs, 2D sprites, textures, and audio assets.',
     {
       query: z.string().optional().describe('Search keywords.'),
@@ -120,12 +120,12 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 5. Cloud: get_asset_detail
+  // 5. Cloud: asset_get
   server.tool(
-    'get_asset_detail',
+    'asset_get',
     'Fetch full metadata, payload URLs, and child assets for an item in the Joydeck Reusable Asset Library.',
     {
-      assetId: z.string().min(1).describe('Asset ID from search_assets.'),
+      assetId: z.string().min(1).describe('Asset ID from asset_search.'),
     },
     async ({ assetId }) => {
       const res = await callCreatorApiJson(`/api/assets/${encodeURIComponent(assetId)}`);
@@ -133,17 +133,17 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 6. Cloud: generate_game_thumbnail
+  // 6. Cloud: cover_generate
   server.tool(
-    'generate_game_thumbnail',
+    'cover_generate',
     'Generate a 1280×720 Joydeck Arcade cover or edit a selected cover in the flat vector house style. Uses Joydeck managed credits via JOYDECK_API_TOKEN (jd_... token with "ai" scope).',
     thumbnailSchema,
     async (args) => jsonText(await generateGameThumbnail(args))
   );
 
-  // 7. Cloud: generate_game_audio
+  // 7. Cloud: audio_generate
   server.tool(
-    'generate_game_audio',
+    'audio_generate',
     'Generate a Lyria 3.5 / ElevenLabs / DSP game music track or SFX cue using Joydeck managed credits via JOYDECK_API_TOKEN (jd_... token with "ai" scope) and optionally save it into your local game folder.',
     {
       kind: z.enum(['music', 'sfx']).describe('Generate a music loop or sound effect.'),
@@ -181,9 +181,9 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 8. Cloud: publish_game
+  // 8. Cloud: game_publish
   server.tool(
-    'publish_game',
+    'game_publish',
     'Validate and publish a new local game directory (HTML, JS, CSS, plus .glb/.mp3/.png/.webp/.wasm binary assets) to Joydeck Arcade via POST /api/games using JOYDECK_API_TOKEN (jd_... token with "publish" scope). Saves .joydeck-release.json on live publish.',
     {
       dir: z.string().describe('Path to the local game directory containing index.html.'),
@@ -220,9 +220,9 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 9. Cloud: pull_game
+  // 9. Cloud: game_pull
   server.tool(
-    'pull_game',
+    'game_pull',
     'Pull the latest live release metadata and a fresh update receipt from Joydeck Arcade (POST /api/games/:gameId/releases/pull). Saves baseRelease + receipt into .joydeck-release.json and reports local file drift. Pass writeFiles: true to sync remote files to disk.',
     {
       dir: z.string().describe('Path to the local game directory.'),
@@ -246,15 +246,15 @@ export function createJoydeckGameMcpServer(): McpServer {
     }
   );
 
-  // 10. Cloud: update_game
+  // 10. Cloud: game_update
   server.tool(
-    'update_game',
-    'Validate and ship a new release to an existing published Joydeck game via PATCH /api/games/:gameId (or /new-competition when startNewLeaderboard is true). Requires a fresh receipt from pull_game (stored automatically in .joydeck-release.json).',
+    'game_update',
+    'Validate and ship a new release to an existing published Joydeck game via PATCH /api/games/:gameId (or /new-competition when startNewLeaderboard is true). Requires a fresh receipt from game_pull (stored automatically in .joydeck-release.json).',
     {
       dir: z.string().describe('Path to the local game directory containing index.html.'),
       gameId: z.string().optional().describe('Joydeck game ID (defaults to .joydeck-release.json).'),
       baseRelease: z.number().int().positive().optional().describe('Expected live release number (defaults to .joydeck-release.json).'),
-      receipt: z.string().optional().describe('Pull receipt from pull_game (defaults to .joydeck-release.json).'),
+      receipt: z.string().optional().describe('Pull receipt from game_pull (defaults to .joydeck-release.json).'),
       notes: z.string().max(500).optional().describe('Changelog / release notes shown on the release history.'),
       title: z.string().optional().describe('Optional updated display title.'),
       genre: z.string().optional().describe('Optional updated genre.'),

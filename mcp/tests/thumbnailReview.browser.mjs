@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
-// Playwright is optional, as for run_game_qa. No browser is needed by the MCP unit tests.
+// Playwright is optional, as for game_qa. No browser is needed by the MCP unit tests.
 const { chromium } = createRequire(import.meta.url)('playwright');
-const review = new URL('../../skills/game-thumbnail/references/review.html', import.meta.url);
+const review = new URL('../../skills/game-cover/references/review.html', import.meta.url);
 
 test('offline review compares mobile crops and exports only the current review', async (t) => {
   const browser = await chromium.launch();

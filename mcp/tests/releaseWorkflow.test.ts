@@ -24,7 +24,7 @@ function makeTempGame(files: Record<string, string | Buffer>): string {
   return dir;
 }
 
-describe('publish_game -> pull_game -> update_game release workflow', () => {
+describe('game_publish -> game_pull -> game_update release workflow', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
@@ -94,9 +94,9 @@ describe('publish_game -> pull_game -> update_game release workflow', () => {
     // .joydeck-release.json must never be included in walked upload files
     expect(walkGameFiles(dir).some((f) => f.relPath === RELEASE_LINK_FILENAME)).toBe(false);
 
-    // 2. Trying update_game BEFORE pull_game fails clearly
+    // 2. Trying game_update BEFORE game_pull fails clearly
     await expect(updateCreatorGame({ gameDir: dir, notes: 'Too early' })).rejects.toThrow(
-      /Run pull_game first/
+      /Run game_pull first/
     );
 
     // 3. Pull latest release & receipt
